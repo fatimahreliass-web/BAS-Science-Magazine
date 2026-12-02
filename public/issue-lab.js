@@ -1,6 +1,4 @@
 const basIssueLab = (() => {
-    const issueId = 1;
-
     function tubeLink(article) {
         const link = document.createElement("a");
         link.className = "bas-lab-article";
@@ -39,8 +37,8 @@ const basIssueLab = (() => {
         return link;
     }
 
-    async function mount() {
-        const rack = document.getElementById("latestArticles");
+    async function mountRack(rack, articlesRequest) {
+        const issueId = Number(rack.dataset.issueId);
         const content = rack.closest(".bas-lab-content");
         const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
         let bubbling = null;
@@ -70,7 +68,7 @@ const basIssueLab = (() => {
         });
 
         try {
-            const articles = await basEditorial.fetchList("/api/articles");
+            const articles = await articlesRequest;
             const issueArticles = articles.filter(article => Number(article.issue_id) === issueId &&
                 article.title_en !== "About BAS" && article.slug !== "About BAS");
             if (!issueArticles.length) {
@@ -81,9 +79,15 @@ const basIssueLab = (() => {
             rack.replaceChildren(...tubes);
             tubes.forEach(tube => observer.observe(tube));
         } catch (error) {
-            console.error("Issue 1 articles could not be loaded", error);
+            console.error("Issue articles could not be loaded", error);
             basEditorial.status(rack, "Could not load articles.", "تعذّر تحميل المقالات.");
         }
+    }
+
+    function mount() {
+        const articlesRequest = basEditorial.fetchList("/api/articles");
+        return Promise.all(Array.from(document.querySelectorAll(".bas-lab-rack[data-issue-id]"),
+            rack => mountRack(rack, articlesRequest)));
     }
 
     return { mount };
