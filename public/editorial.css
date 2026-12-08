@@ -963,6 +963,23 @@ a:is(.bas-story-card, .bas-portrait-card):is(:hover, :focus-visible) h3 {
     scrollbar-color: #51856b #dceade;
     scrollbar-width: thin;
 }
+.bas-issue-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+#issue-2 {
+    grid-template-columns: minmax(0, 1fr);
+    scroll-margin-block-start: 90px;
+}
+.bas-lab-grid { padding-block: 26px 10px; }
+.bas-lab-grid .bas-lab-rack {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(min(138px, 100%), 1fr));
+    gap: 24px 9px;
+    width: auto;
+}
+
 .bas-lab-article {
     --tube-fluid: #82bd94;
     --tube-light: #c6eac8;
