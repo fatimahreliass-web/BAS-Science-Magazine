@@ -8,10 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..800&amp;family=Fraunces:opsz,wght@9..144,500..800&amp;family=Noto+Naskh+Arabic:wght@500..700&amp;family=Noto+Sans+Arabic:wght@400..800&amp;display=swap">
-  <link rel="stylesheet" href="editorial.css?v=interior-controls">
+  <link rel="stylesheet" href="editorial.css?v=issue-2-cover">
   <script src="skills-builder.js?v=article-language" defer></script>
   <script src="editorial.js?v=article-language" defer></script>
-  <script src="issue-reader.js" defer></script>
+  <script src="issue-lab.js?v=issue-2-controls" defer></script>
+  <script src="issue-reader.js?v=issue-2-cover" defer></script>
   <link rel="stylesheet" href="/background-music.css">
   <script src="/background-music.js" defer></script>
 </head>
@@ -42,6 +43,29 @@
     <a href="archive.html" data-en="Magazine Archive" data-ar="أرشيف المجلة">Magazine Archive</a>
     <div id="issue"><p data-en="Loading issue…" data-ar="جارٍ تحميل العدد…">Loading issue…</p></div>
   </div>
+  <section id="issue-article-browser" aria-labelledby="issue-browser-title" hidden>
+    <div class="bas-issue-lab">
+      <figure class="bas-lab-cover">
+        <img src="images/bas-issue-2-lab.webp" alt="" width="720" height="900" loading="lazy" decoding="async">
+        <figcaption><span lang="en" dir="ltr">BAS</span><span data-en="Issue 2" data-ar="العدد الثاني">Issue 2</span></figcaption>
+      </figure>
+      <div class="bas-lab-content">
+        <div class="bas-lab-toolbar">
+          <h2 id="issue-browser-title" data-en="Explore Issue 2" data-ar="تصفّحوا العدد الثاني">Explore Issue 2</h2>
+          <div class="bas-lab-controls">
+            <button class="bas-topic-motion" type="button" data-lab-scroll="-1" aria-controls="issue-article-strip" data-en="Previous" data-ar="السابق">Previous</button>
+            <button class="bas-topic-motion" type="button" data-lab-scroll="1" aria-controls="issue-article-strip" data-en="Next" data-ar="التالي">Next</button>
+          </div>
+        </div>
+        <p data-en="Swipe sideways or use the buttons. Tap a test tube to open its article." data-ar="اسحبوا الشريط جانبًا أو استخدموا الأزرار. اضغطوا على أنبوب لفتح مقاله.">Swipe sideways or use the buttons. Tap a test tube to open its article.</p>
+        <div id="issue-article-strip" class="bas-lab-strip" role="region" aria-labelledby="issue-browser-title" tabindex="0">
+          <div class="bas-lab-rack">
+            <p class="bas-status" data-en="Loading articles…" data-ar="جارٍ تحميل المقالات…">Loading articles…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
   <section class="bas-reading-list" aria-labelledby="issue-articles-title">
     <h2 id="issue-articles-title" data-en="Articles in this issue" data-ar="مقالات هذا العدد">Articles in this issue</h2>
     <div id="articles" class="bas-stories">

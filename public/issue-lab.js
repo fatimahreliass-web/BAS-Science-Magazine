@@ -41,6 +41,16 @@ const basIssueLab = (() => {
         const issueId = Number(rack.dataset.issueId);
         const content = rack.closest(".bas-lab-content");
         const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        const strip = rack.closest(".bas-lab-strip");
+        for (const button of content.querySelectorAll("[data-lab-scroll]")) {
+            button.addEventListener("click", () => {
+                const direction = getComputedStyle(strip).direction === "rtl" ? -1 : 1;
+                strip.scrollBy({
+                    left: direction * Number(button.dataset.labScroll) * strip.clientWidth,
+                    behavior: reducedMotion.matches ? "instant" : "smooth"
+                });
+            });
+        }
         let bubbling = null;
         let navigationTimer;
 
@@ -84,8 +94,7 @@ const basIssueLab = (() => {
         }
     }
 
-    function mount() {
-        const articlesRequest = basEditorial.fetchList("/api/articles");
+    function mount(articlesRequest = basEditorial.fetchList("/api/articles")) {
         return Promise.all(Array.from(document.querySelectorAll(".bas-lab-rack[data-issue-id]"),
             rack => mountRack(rack, articlesRequest)));
     }

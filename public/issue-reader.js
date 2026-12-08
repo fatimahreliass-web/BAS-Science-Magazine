@@ -59,7 +59,14 @@ async function loadIssuePages() {
         }
         single.replaceChildren(issueCard(issue, true));
         try {
-            const articles = await fetchList("/api/articles");
+            const articlesRequest = fetchList("/api/articles");
+            const browser = document.getElementById("issue-article-browser");
+            if (browser && Number(issue.issue_number) === 2) {
+                browser.querySelector(".bas-lab-rack").dataset.issueId = issue.id;
+                browser.hidden = false;
+                basIssueLab.mount(articlesRequest);
+            }
+            const articles = await articlesRequest;
             const selected = articles.filter(article =>
                 String(article.issue_id) === String(issue.id) ||
                 (article.issue_id == null && Number(issue.issue_number) === 1));

@@ -947,6 +947,20 @@ a:is(.bas-story-card, .bas-portrait-card):is(:hover, :focus-visible) h3 {
 .bas-lab-content h3 { margin: 0; font-size: 1.3rem; line-height: 1.3; }
 .bas-lab-content > p { margin: 6px 0 13px; color: var(--bas-muted); }
 .bas-lab-content { min-width: 0; }
+.bas-lab-toolbar, .bas-lab-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+.bas-lab-toolbar { justify-content: space-between; }
+.bas-lab-toolbar h2 { margin: 0; }
+#issue-article-browser .bas-lab-cover img {
+    min-height: 0;
+    max-height: 320px;
+    object-position: center;
+}
+
 .bas-lab-rack {
     display: grid;
     grid-auto-flow: column;
