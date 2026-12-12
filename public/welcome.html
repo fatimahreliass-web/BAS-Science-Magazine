@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Discover science through student-written stories, experiments, and questions from Al Bashaer High School.">
-  <title>Welcome — BAS Science Magazine</title>
+  <title data-title-fr="Bienvenue — Revue scientifique BAS">Welcome — BAS Science Magazine</title>
   <script>
     if (location.hash) location.replace("/index.html" + location.search + location.hash);
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..800&amp;family=Fraunces:opsz,wght@9..144,500..800&amp;family=Noto+Naskh+Arabic:wght@500..700&amp;family=Noto+Sans+Arabic:wght@400..800&amp;display=swap">
-  <link rel="stylesheet" href="/welcome.css?v=stacked-controls">
-  <script src="/editorial.js?v=orbiting-students" defer></script>
-  <script src="/welcome.js?v=animated-conference-notice" defer></script>
-  <link rel="stylesheet" href="/background-music.css">
-  <script src="/background-music.js?v=stacked-controls" defer></script>
+  <link rel="stylesheet" href="/welcome.css?v=french">
+  <script src="/editorial.js?v=french" defer></script>
+  <script src="/welcome.js?v=french" defer></script>
+  <link rel="stylesheet" href="/background-music.css?v=french">
+  <script src="/background-music.js?v=french" defer></script>
 </head>
 <body>
   <main class="welcome" aria-labelledby="welcome-title">
@@ -23,37 +23,38 @@
       <header class="welcome-header">
         <div class="welcome-masthead">
           <span class="welcome-mark" lang="en" dir="ltr">BAS</span>
-          <span data-en="Bashaer Science Magazine" data-ar="مجلة بشائر العلمية">Bashaer Science Magazine</span>
+          <span data-en="Bashaer Science Magazine" data-fr="Revue scientifique Al Bashaer" data-ar="مجلة بشائر العلمية">Bashaer Science Magazine</span>
         </div>
-        <div class="welcome-languages" role="group" data-language-group aria-label="Language">
+        <div class="welcome-languages" role="group" data-language-group aria-label="Language" data-aria-label-fr="Langue" data-aria-label-ar="اللغة">
           <button type="button" data-language="en" lang="en" aria-pressed="true">EN</button>
           <button type="button" data-language="ar" lang="ar" aria-pressed="false">العربية</button>
+          <button type="button" data-language="fr" lang="fr" aria-pressed="false">Français</button>
         </div>
       </header>
 
       <div class="welcome-story">
-        <p class="welcome-kicker" data-en="Welcome to BAS" data-ar="أهلًا بكم في BAS">Welcome to BAS</p>
-        <h1 id="welcome-title" data-en="Assalamu Alaikum!" data-ar="السلام عليكم!">Assalamu Alaikum!</h1>
+        <p class="welcome-kicker" data-en="Welcome to BAS" data-fr="Bienvenue chez BAS" data-ar="أهلًا بكم في BAS">Welcome to BAS</p>
+        <h1 id="welcome-title" data-en="Assalamu Alaikum!" data-fr="Assalamu Alaikum !" data-ar="السلام عليكم!">Assalamu Alaikum!</h1>
         <p class="welcome-intro">
-          <span data-en="Little questions. Wonderful discoveries." data-ar="أسئلة صغيرة. اكتشافات مدهشة.">Little questions. Wonderful discoveries.</span>
-          <span data-en="Explore science through our students’ eyes." data-ar="استكشفوا العلم بعيون تلاميذنا.">Explore science through our students’ eyes.</span>
+          <span data-en="Little questions. Wonderful discoveries." data-fr="Petites questions. Grandes découvertes." data-ar="أسئلة صغيرة. اكتشافات مدهشة.">Little questions. Wonderful discoveries.</span>
+          <span data-en="Explore science through our students’ eyes." data-fr="Explorez la science à travers le regard de nos élèves." data-ar="استكشفوا العلم بعيون تلاميذنا.">Explore science through our students’ eyes.</span>
         </p>
         <div class="welcome-actions">
           <a class="welcome-entry welcome-entry-magazine" href="/index.html">
             <span class="welcome-entry-icon" aria-hidden="true"><span class="welcome-book"></span></span>
-            <span data-en="Open the magazine" data-ar="افتحوا المجلة">Open the magazine</span>
+            <span data-en="Open the magazine" data-fr="Ouvrir la revue" data-ar="افتحوا المجلة">Open the magazine</span>
           </a>
           <a class="welcome-entry welcome-entry-club" href="/science-club.html">
             <span class="welcome-entry-icon" aria-hidden="true"><span class="welcome-atom"></span></span>
-            <span data-en="Open the Science Club" data-ar="افتحوا نادي العلوم">Open the Science Club</span>
+            <span data-en="Open the Science Club" data-fr="Ouvrir la page du club scientifique" data-ar="افتحوا نادي العلوم">Open the Science Club</span>
           </a>
         </div>
-        <a class="welcome-issue" href="/index.html#latest" data-en="Explore Issue 1" data-ar="استكشفوا العدد الأول">Explore Issue 1</a>
+        <a class="welcome-issue" href="/index.html#latest" data-en="Explore Issue 1" data-fr="Découvrir le numéro 1" data-ar="استكشفوا العدد الأول">Explore Issue 1</a>
       </div>
 
       <footer class="welcome-footer">
-        <span data-en="Al Bashaer High School" data-ar="ثانوية البشائر">Al Bashaer High School</span>
-        <span data-en="Cycle 3" data-ar="الحلقة الثالثة">Cycle 3</span>
+        <span data-en="Al Bashaer High School" data-fr="Lycée Al Bashaer" data-ar="ثانوية البشائر">Al Bashaer High School</span>
+        <span data-en="Cycle 3" data-fr="Cycle 3" data-ar="الحلقة الثالثة">Cycle 3</span>
       </footer>
     </div>
 
@@ -66,15 +67,15 @@
         <a id="welcome-conference" class="welcome-conference" href="/science-club.html#health-conference">
           <span class="welcome-conference-kicker">
             <span lang="en" dir="ltr" aria-hidden="true">Hi!</span>
-            <span data-en="Upcoming conference" data-ar="ترقّبوا الندوة">Upcoming conference</span>
+            <span data-en="Upcoming conference" data-fr="Prochaine conférence" data-ar="ترقّبوا الندوة">Upcoming conference</span>
           </span>
-          <strong data-en="Your Health Isn’t a Trend" data-ar="صحتك مش ترند">Your Health Isn’t a Trend</strong>
-          <strong data-en="Coming Soon" data-ar="قريبًا">Coming Soon</strong>
+          <strong data-en="Your Health Isn’t a Trend" data-fr="Votre santé n’est pas une tendance" data-ar="صحتك مش ترند">Your Health Isn’t a Trend</strong>
+          <strong data-en="Coming Soon" data-fr="Bientôt" data-ar="قريبًا">Coming Soon</strong>
         </a>
       </div>
       <div class="welcome-controls">
         <button class="welcome-motion" type="button" aria-controls="welcome-animation" hidden
-            data-en="Play animation" data-ar="شغّلوا الحركة">Play animation</button>
+            data-en="Play animation" data-fr="Lancer l’animation" data-ar="شغّلوا الحركة">Play animation</button>
       </div>
     </div>
   </main>

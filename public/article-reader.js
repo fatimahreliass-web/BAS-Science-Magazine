@@ -122,7 +122,7 @@ function createArticleLikes(articleId) {
 
     const heart = element("span", "bas-article-like-icon", "♡");
     heart.setAttribute("aria-hidden", "true");
-    const label = localized(element("span"), "Like this article", "أعجبني هذا المقال");
+    const label = localized(element("span"), "Like this article", "أعجبني هذا المقال", "J’aime cet article");
     button.append(heart, label);
     const count = element("span", "bas-article-like-count");
     count.setAttribute("aria-live", "polite");
@@ -151,13 +151,14 @@ function createArticleLikes(articleId) {
             heart.textContent = liked ? "♥" : "♡";
             const english = new Intl.NumberFormat("en").format(state.likes);
             const arabic = new Intl.NumberFormat("ar-LB-u-nu-arab").format(state.likes);
-            localized(count, english + (state.likes === 1 ? " like" : " likes"), "الإعجابات: " + arabic);
+            localized(count, english + (state.likes === 1 ? " like" : " likes"), "الإعجابات: " + arabic,
+                new Intl.NumberFormat("fr").format(state.likes) + (state.likes > 1 ? " mentions J’aime" : " mention J’aime"));
             button.disabled = false;
         } catch {
             if (next === undefined) {
-                localized(message, "Likes are temporarily unavailable.", "الإعجابات غير متاحة مؤقتًا.");
+                localized(message, "Likes are temporarily unavailable.", "الإعجابات غير متاحة مؤقتًا.", "Les mentions J’aime sont temporairement indisponibles.");
             } else {
-                localized(message, "Could not update your like. Try again.", "تعذّر تحديث الإعجاب. حاول مجدّدًا.");
+                localized(message, "Could not update your like. Try again.", "تعذّر تحديث الإعجاب. حاول مجدّدًا.", "Impossible de modifier votre mention J’aime. Réessayez.");
                 button.disabled = false;
             }
         }
@@ -170,7 +171,7 @@ function createArticleLikes(articleId) {
 
 async function loadArticle() {
     basEditorial.initializeLanguage();
-    const { element, localized, cleanArabic, status, articleTitle, gradeInArabic } = basEditorial;
+    const { element, localized, cleanArabic, status, articleTitle, gradeInArabic, gradeInFrench } = basEditorial;
     const container = document.getElementById("article");
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
@@ -183,7 +184,7 @@ async function loadArticle() {
         const article = articles.find(item => id && String(item.id) === id) ||
             articles.find(item => slug && String(item.slug || "").trim() === slug);
         if (!article) {
-            status(container, "Article not found.", "المقال غير موجود.");
+            status(container, "Article not found.", "المقال غير موجود.", "Article introuvable.");
             return;
         }
 
@@ -199,7 +200,7 @@ async function loadArticle() {
             fragments.push(photo);
         }
         if (article.class_name) {
-            fragments.push(localized(element("p", "eyebrow"), article.class_name, gradeInArabic(article.class_name)));
+            fragments.push(localized(element("p", "eyebrow"), article.class_name, gradeInArabic(article.class_name), gradeInFrench(article.class_name)));
         }
         const metadata = element("div", "bas-article-meta");
         const categoryLink = element("a", "bas-article-category");
@@ -212,14 +213,14 @@ async function loadArticle() {
         const recordedName = [article.author_name, article.student_name, article.author, article.written_by]
             .find(value => typeof value === "string" && value.trim())?.trim();
         const credit = element("p", "bas-article-author");
-        const creditLabel = localized(element("span"), "Written by", "بقلم");
+        const creditLabel = localized(element("span"), "Written by", "بقلم", "Par");
         const authorName = element("bdi", "", recordedName);
         credit.append(creditLabel, " ", authorName);
         credit.hidden = !recordedName;
         fragments.push(credit);
         const badge = basSkills.createBadge(article.id, { link: true });
         if (badge) fragments.push(badge);
-        const excerpt = localized(element("p", "bas-article-excerpt"), article.excerpt_en?.trim() || "", cleanArabic(article.excerpt_ar));
+        const excerpt = localized(element("p", "bas-article-excerpt"), article.excerpt_en?.trim() || "", cleanArabic(article.excerpt_ar), article.excerpt_fr?.trim());
         fragments.push(excerpt);
 
         const english = (article.content_en || "").replace("(الدحيح)", "").replace(/\uFFFC/g, "").trim();
@@ -231,23 +232,31 @@ async function loadArticle() {
             .replace("التي يفسر بها دماغي الحقيقي", "التي يفسّر بها دماغي الواقع");
         const minutesEn = readingTime(english, 220);
         const minutesAr = readingTime(arabic, 180);
+        const french = article.content_fr?.trim();
+        const minutesFr = readingTime(french || english, 210);
         localized(duration,
             minutesEn ? minutesEn + " min read" : "",
-            minutesAr ? "نحو " + new Intl.NumberFormat("ar-LB-u-nu-arab").format(minutesAr) + " د للقراءة" : "");
+            minutesAr ? "نحو " + new Intl.NumberFormat("ar-LB-u-nu-arab").format(minutesAr) + " د للقراءة" : "",
+            minutesFr ? minutesFr + " min de lecture" : "");
         fragments.push(localized(element("div", "bas-article-copy"),
             english || "This article is not available in English yet.",
-            arabic || "الترجمة العربية لهذا المقال غير متوفّرة بعد."));
+            arabic || "الترجمة العربية لهذا المقال غير متوفّرة بعد.",
+            french || english || arabic));
+        if (!french) {
+            fragments.splice(fragments.length - 1, 0, localized(element("p", "bas-translation-notice"),
+                "", "", "La version française sera ajoutée dès qu’elle sera disponible."));
+        }
 
         const media = element("div", "bas-article-media");
-        for (const [path, en, ar] of [
-            [article.reel_url, "Watch Reel", "شاهدوا المقطع القصير"],
-            [article.video_url, "Watch Video", "شاهدوا الفيديو"],
-            [article.podcast_url, "Listen to Podcast", "استمعوا إلى البودكاست"],
+        for (const [path, en, ar, fr] of [
+            [article.reel_url, "Watch Reel", "شاهدوا المقطع القصير", "Voir la vidéo courte"],
+            [article.video_url, "Watch Video", "شاهدوا الفيديو", "Voir la vidéo"],
+            [article.podcast_url, "Listen to Podcast", "استمعوا إلى البودكاست", "Écouter le podcast"],
         ]) {
             if (!path) continue;
             const href = new URL(path, location.href);
             if (!["https:", "http:"].includes(href.protocol)) continue;
-            const link = localized(element("a"), en, ar);
+            const link = localized(element("a"), en, ar, fr);
             link.href = href.href;
             link.target = "_blank";
             link.rel = "noopener";
@@ -265,7 +274,7 @@ async function loadArticle() {
         if (category?.slug && (category.name_en || category.name_ar)) {
             categoryLink.href = "category.html?slug=" + encodeURIComponent(category.slug);
             localized(categoryLink, category.name_en || category.name_ar,
-                cleanArabic(category.name_ar) || category.name_en);
+                cleanArabic(category.name_ar) || category.name_en, category.name_fr?.trim());
             categoryLink.hidden = false;
         }
         const student = students.find(item => linkedId != null && String(item.id) === String(linkedId));
@@ -280,7 +289,7 @@ async function loadArticle() {
         }
     } catch (error) {
         console.error("Article could not be loaded", error);
-        status(container, "Could not load article.", "تعذّر تحميل المقال.");
+        status(container, "Could not load article.", "تعذّر تحميل المقال.", "Impossible de charger l’article.");
     }
 }
 

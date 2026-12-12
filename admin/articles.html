@@ -541,6 +541,11 @@
 
                 </div>
 
+                <div>
+                    <label for="title_fr">French Title</label>
+                    <input type="text" id="title_fr" lang="fr">
+                </div>
+
 
                 <!-- SLUG -->
 
@@ -607,6 +612,11 @@
 
                 </div>
 
+                <div class="full">
+                    <label for="content_fr">French Content</label>
+                    <textarea id="content_fr" lang="fr"></textarea>
+                </div>
+
 
                 <!-- ENGLISH EXCERPT -->
 
@@ -638,6 +648,11 @@
                         style="min-height:100px"
                     ></textarea>
 
+                </div>
+
+                <div>
+                    <label for="excerpt_fr">French Excerpt</label>
+                    <textarea id="excerpt_fr" lang="fr"></textarea>
                 </div>
 
 
@@ -1236,6 +1251,8 @@ document
                             "title_ar"
                         ).value.trim(),
 
+                    title_fr: document.getElementById("title_fr").value.trim() || null,
+
                     slug:
                         document.getElementById(
                             "slug"
@@ -1251,6 +1268,8 @@ document
                             "content_ar"
                         ).value,
 
+                    content_fr: document.getElementById("content_fr").value.trim() || null,
+
                     excerpt_en:
                         document.getElementById(
                             "excerpt_en"
@@ -1260,6 +1279,8 @@ document
                         document.getElementById(
                             "excerpt_ar"
                         ).value,
+
+                    excerpt_fr: document.getElementById("excerpt_fr").value.trim() || null,
 
                     main_image:
                         imageUrl,
@@ -1641,6 +1662,8 @@ async function editArticle(id) {
     ).value =
         article.title_ar || "";
 
+    document.getElementById("title_fr").value = article.title_fr || "";
+
 
     document.getElementById(
         "slug"
@@ -1659,6 +1682,8 @@ async function editArticle(id) {
     ).value =
         article.content_ar || "";
 
+    document.getElementById("content_fr").value = article.content_fr || "";
+
 
     document.getElementById(
         "excerpt_en"
@@ -1670,6 +1695,8 @@ async function editArticle(id) {
         "excerpt_ar"
     ).value =
         article.excerpt_ar || "";
+
+    document.getElementById("excerpt_fr").value = article.excerpt_fr || "";
 
 
     document.getElementById(

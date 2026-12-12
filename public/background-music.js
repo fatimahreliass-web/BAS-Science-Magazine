@@ -41,10 +41,11 @@
     }
 
     function updateButton() {
-        const arabic = document.documentElement.lang === "ar";
-        buttonLabel.textContent = arabic
+        const lang = document.documentElement.lang;
+        buttonLabel.textContent = lang === "ar"
             ? (enabled ? "إذا بدّك توقف الموسيقى، كبس هون" : "شغّل الموسيقى")
-            : (enabled ? "Click here to pause the music" : "Play music");
+            : lang === "fr" ? (enabled ? "Mettre la musique en pause" : "Écouter la musique")
+                : (enabled ? "Click here to pause the music" : "Play music");
         button.dataset.enabled = String(enabled);
     }
 

@@ -6,33 +6,61 @@ const basEditorial = (() => {
         return node;
     }
 
+    const supportedLanguages = new Set(["en", "ar", "fr"]);
+    const titleElement = document.querySelector("title");
+    const defaultTitle = document.title;
+    const originalAttributes = new WeakMap();
+
     function language() {
-        return document.documentElement.lang === "ar" ? "ar" : "en";
+        const lang = document.documentElement.lang;
+        return supportedLanguages.has(lang) ? lang : "en";
+    }
+
+    function renderText(node, lang) {
+        node.textContent = node.dataset[lang] ?? node.dataset.en;
+    }
+
+    function renderAttribute(node, name, lang) {
+        let originals = originalAttributes.get(node);
+        if (!originals) {
+            originals = {};
+            originalAttributes.set(node, originals);
+        }
+        originals[name] ??= node.getAttribute(name);
+        node.setAttribute(name, node.getAttribute("data-" + name + "-" + lang) ?? originals[name]);
     }
 
     function setLanguage(value) {
-        const lang = value === "ar" ? "ar" : "en";
+        const lang = supportedLanguages.has(value) ? value : "en";
         document.documentElement.lang = lang;
         document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-        localStorage.setItem("bas-language", lang);
+        try { localStorage.setItem("bas-language", lang); } catch { /* Storage may be disabled. */ }
         document.querySelectorAll("[data-en][data-ar]").forEach(node => {
-            node.textContent = node.dataset[lang];
+            renderText(node, lang);
         });
         document.querySelectorAll("img[data-src-en][data-src-ar]").forEach(image => {
             image.src = lang === "ar" ? image.dataset.srcAr : image.dataset.srcEn;
             image.alt = lang === "ar" ? image.dataset.altAr : image.dataset.altEn;
         });
+        for (const attribute of ["aria-label", "alt"]) {
+            document.querySelectorAll("[data-" + attribute + "-fr]").forEach(node => {
+                renderAttribute(node, attribute, lang);
+            });
+        }
         const pageTitle = document.querySelector("[data-page-title]");
-        if (pageTitle) document.title = pageTitle.textContent + " — BAS";
+        document.title = pageTitle ? pageTitle.textContent + " — BAS" :
+            (lang === "fr" ? titleElement?.dataset.titleFr || defaultTitle : defaultTitle);
         document.querySelectorAll("[data-language]").forEach(button => {
             button.setAttribute("aria-pressed", String(button.dataset.language === lang));
         });
     }
 
-    function localized(node, en, ar) {
+    function localized(node, en, ar, fr) {
         node.dataset.en = en;
         node.dataset.ar = ar;
-        node.textContent = language() === "ar" ? ar : en;
+        if (fr == null) delete node.dataset.fr;
+        else node.dataset.fr = fr;
+        renderText(node, language());
         return node;
     }
 
@@ -40,7 +68,9 @@ const basEditorial = (() => {
         document.querySelectorAll("[data-language]").forEach(button => {
             button.addEventListener("click", () => setLanguage(button.dataset.language));
         });
-        setLanguage(localStorage.getItem("bas-language"));
+        let saved;
+        try { saved = localStorage.getItem("bas-language"); } catch { /* Use the default language. */ }
+        setLanguage(saved);
     }
 
     async function fetchList(path) {
@@ -51,8 +81,8 @@ const basEditorial = (() => {
         return items;
     }
 
-    function status(container, en, ar) {
-        container.replaceChildren(localized(element("p", "bas-status"), en, ar));
+    function status(container, en, ar, fr) {
+        container.replaceChildren(localized(element("p", "bas-status"), en, ar, fr));
     }
 
     function cleanArabic(value) {
@@ -64,7 +94,7 @@ const basEditorial = (() => {
 
     function articleTitle(article, node) {
         const titleAr = Number(article.id) === 26 ? "حقيقة أم خرافة؟" : cleanArabic(article.title_ar);
-        return localized(node, article.title_en?.trim() || "Article", titleAr || "مقال");
+        return localized(node, article.title_en?.trim() || "Article", titleAr || "مقال", article.title_fr?.trim() || article.title_en?.trim() || "Article");
     }
 
     function articleCard(article) {
@@ -90,8 +120,9 @@ const basEditorial = (() => {
         details.append(articleTitle(article, element("h3")));
         const excerptEn = article.excerpt_en?.trim() || "";
         const excerptAr = cleanArabic(article.excerpt_ar);
-        if (excerptEn || excerptAr) {
-            details.append(localized(element("p", "bas-story-excerpt"), excerptEn, excerptAr));
+        const excerptFr = article.excerpt_fr?.trim();
+        if (excerptEn || excerptAr || excerptFr) {
+            details.append(localized(element("p", "bas-story-excerpt"), excerptEn, excerptAr, excerptFr));
         }
         const badge = basSkills.createBadge(article.id);
         if (badge) details.append(badge);
@@ -103,6 +134,10 @@ const basEditorial = (() => {
         const grade = /^Grade\s+(\d+)(.*)$/i.exec(gradeName);
         const gradeArabic = {7: "السابع", 8: "الثامن", 9: "التاسع"};
         return grade && gradeArabic[grade[1]] ? "الصف " + gradeArabic[grade[1]] + grade[2] : gradeName;
+    }
+
+    function gradeInFrench(gradeName) {
+        return gradeName.replace(/^Grade\s+(\d+)/i, "$1e année");
     }
 
     function studentCard(student) {
@@ -130,11 +165,12 @@ const basEditorial = (() => {
         const title = element("h3", "", nameFallback);
         title.dir = "auto";
         details.append(title);
-        if (student.class_name) details.append(localized(element("p"), student.class_name, gradeInArabic(student.class_name)));
+        if (student.class_name) details.append(localized(element("p"), student.class_name, gradeInArabic(student.class_name), gradeInFrench(student.class_name)));
         const quoteEn = student.quote_en?.trim();
         const quoteAr = student.quote_ar?.trim();
-        if (quoteEn || quoteAr) {
-            details.append(localized(element("blockquote"), quoteEn || quoteAr, quoteAr || quoteEn));
+        const quoteFr = student.quote_fr?.trim();
+        if (quoteEn || quoteAr || quoteFr) {
+            details.append(localized(element("blockquote"), quoteEn || quoteAr, quoteAr || quoteEn, quoteFr || quoteEn || quoteAr));
         }
 
         card.append(frame, details);
@@ -144,19 +180,20 @@ const basEditorial = (() => {
     function studentLens(students) {
         const scene = element("div", "bas-lens-scene");
         const figures = element("div", "bas-lens-figures");
-        const pause = localized(element("button", "bas-lens-motion"), "Pause movement", "إيقاف الحركة");
+        const pause = localized(element("button", "bas-lens-motion"), "Pause movement", "إيقاف الحركة", "Mettre le mouvement en pause");
         pause.type = "button";
         pause.addEventListener("click", () => {
             const stopped = scene.classList.toggle("is-motion-paused");
             syncMotion();
             localized(pause, stopped ? "Resume movement" : "Pause movement",
-                stopped ? "استئناف الحركة" : "إيقاف الحركة");
+                stopped ? "استئناف الحركة" : "إيقاف الحركة",
+                stopped ? "Reprendre le mouvement" : "Mettre le mouvement en pause");
         });
         scene.append(figures, pause);
 
         const dialog = element("dialog", "bas-lens-dialog");
         dialog.setAttribute("aria-labelledby", "bas-lens-student-name");
-        const close = localized(element("button", "bas-lens-close"), "Close", "إغلاق");
+        const close = localized(element("button", "bas-lens-close"), "Close", "إغلاق", "Fermer");
         close.type = "button";
         close.autofocus = true;
         const preview = element("div", "bas-lens-preview");
@@ -178,7 +215,7 @@ const basEditorial = (() => {
             if (photo) photo.loading = "eager";
             const name = card.querySelector("h3");
             name.id = "bas-lens-student-name";
-            const link = localized(element("a", "bas-primary"), "View profile", "عرض الملفّ");
+            const link = localized(element("a", "bas-primary"), "View profile", "عرض الملفّ", "Voir le profil");
             link.href = card.href;
             preview.replaceChildren(frame, card.querySelector(".bas-portrait-copy"), link);
             dialog.showModal();
@@ -301,15 +338,15 @@ const basEditorial = (() => {
                 String(b.name ?? ""), "en", { sensitivity: "base", numeric: true }
             ));
             if (!students.length) {
-                status(container, "No student profiles yet.", "لا توجد ملفات للتلاميذ بعد.");
+                status(container, "No student profiles yet.", "لا توجد ملفات للتلاميذ بعد.", "Aucun profil d’élève pour le moment.");
                 return;
             }
             container.replaceChildren(...studentLens(students));
         } catch (error) {
             console.error("Student profiles could not be loaded", error);
-            status(container, "Could not load student profiles.", "تعذّر تحميل ملفات التلاميذ.");
+            status(container, "Could not load student profiles.", "تعذّر تحميل ملفات التلاميذ.", "Impossible de charger les profils.");
         }
     }
 
-    return { element, localized, initializeLanguage, fetchList, status, cleanArabic, articleTitle, articleCard, gradeInArabic, studentCard, loadStudents };
+    return { element, localized, language, initializeLanguage, fetchList, status, cleanArabic, articleTitle, articleCard, gradeInArabic, gradeInFrench, studentCard, loadStudents };
 })();

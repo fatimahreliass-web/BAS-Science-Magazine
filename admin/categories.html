@@ -643,6 +643,11 @@ required
 
 </div>
 
+<div>
+    <label for="name_fr">French Name</label>
+    <input type="text" id="name_fr" lang="fr">
+</div>
+
 
 <div>
 
@@ -699,6 +704,11 @@ id="description_ar"
 class="arabic"
 ></textarea>
 
+</div>
+
+<div>
+    <label for="description_fr">French Description</label>
+    <textarea id="description_fr" lang="fr"></textarea>
 </div>
 
 
@@ -994,6 +1004,8 @@ document
                             "name_ar"
                         ).value.trim(),
 
+                    name_fr: document.getElementById("name_fr").value.trim() || null,
+
                     description_en:
                         document.getElementById(
                             "description_en"
@@ -1003,6 +1015,8 @@ document
                         document.getElementById(
                             "description_ar"
                         ).value,
+
+                    description_fr: document.getElementById("description_fr").value.trim() || null,
 
                     slug:
                         document.getElementById(
@@ -1323,6 +1337,8 @@ async function editCategory(id) {
     ).value =
         category.name_ar || "";
 
+    document.getElementById("name_fr").value = category.name_fr || "";
+
 
     document.getElementById(
         "slug"
@@ -1340,6 +1356,8 @@ async function editCategory(id) {
         "description_ar"
     ).value =
         category.description_ar || "";
+
+    document.getElementById("description_fr").value = category.description_fr || "";
 
 
     document.getElementById(

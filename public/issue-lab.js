@@ -82,7 +82,7 @@ const basIssueLab = (() => {
             const issueArticles = articles.filter(article => Number(article.issue_id) === issueId &&
                 article.title_en !== "About BAS" && article.slug !== "About BAS");
             if (!issueArticles.length) {
-                basEditorial.status(rack, "No articles in this issue yet.", "لا توجد مقالات في هذا العدد بعد.");
+                basEditorial.status(rack, "No articles in this issue yet.", "لا توجد مقالات في هذا العدد بعد.", "Aucun article dans ce numéro pour le moment.");
                 return;
             }
             const tubes = issueArticles.map(tubeLink);
@@ -90,7 +90,7 @@ const basIssueLab = (() => {
             tubes.forEach(tube => observer.observe(tube));
         } catch (error) {
             console.error("Issue articles could not be loaded", error);
-            basEditorial.status(rack, "Could not load articles.", "تعذّر تحميل المقالات.");
+            basEditorial.status(rack, "Could not load articles.", "تعذّر تحميل المقالات.", "Impossible de charger les articles.");
         }
     }
 
