@@ -4,6 +4,7 @@ const multer = require("multer");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const supabaseDb = require("./supabase-db");
+const registerArticleLikes = require("./article-likes");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -963,6 +964,8 @@ app.delete(
    ARTICLES
 ========================================================= */
 
+
+registerArticleLikes(app, requireLogin, parseCookies);
 
 /* GET */
 

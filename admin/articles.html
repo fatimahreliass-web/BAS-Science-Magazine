@@ -903,6 +903,13 @@
             Existing Articles
         </h3>
 
+        <label for="articleOrder">Sort articles</label>
+        <select id="articleOrder">
+            <option value="default">Default order</option>
+            <option value="likes" disabled>Most likes</option>
+        </select>
+        <p id="articleLikesStatus" role="status" hidden></p>
+
         <div
             id="articleList"
             class="article-list"
@@ -1412,14 +1419,26 @@ document
 
 async function loadArticles() {
 
-    const response =
-        await fetch(
-            "/api/articles"
-        );
+    const [response, totals] = await Promise.all([
+        fetch("/api/articles"),
+        fetch("/api/admin/article-likes")
+            .then(response => response.ok ? response.json() : null)
+            .catch(() => null),
+    ]);
+    const articles = await response.json();
+    const likesByArticle = new Map((totals || []).map(row => [String(row.article_id), row.likes]));
+    const order = document.getElementById("articleOrder");
+    order.querySelector('[value="likes"]').disabled = totals === null;
+    const likesStatus = document.getElementById("articleLikesStatus");
+    likesStatus.textContent = totals === null ? "Like totals are temporarily unavailable." : "";
+    likesStatus.hidden = totals !== null;
+    const studentNames = new Map(Array.from(document.getElementById("student_id").options,
+        option => [option.value, option.textContent]));
 
-
-    const articles =
-        await response.json();
+    if (totals !== null && order.value === "likes") {
+        articles.sort((a, b) => (likesByArticle.get(String(b.id)) ?? -1) -
+            (likesByArticle.get(String(a.id)) ?? -1));
+    }
 
 
     const list =
@@ -1457,6 +1476,11 @@ async function loadArticles() {
 
             item.className =
                 "article-item";
+
+            const author = [article.author_name, article.student_name, article.author, article.written_by]
+                .find(name => typeof name === "string" && name.trim())?.trim() ||
+                studentNames.get(String(article.student_id ?? article.author_id));
+            const likes = likesByArticle.get(String(article.id));
 
 
             const imageHTML =
@@ -1505,6 +1529,8 @@ async function loadArticles() {
                             : ""
                         }
 
+                        ${author ? `Author: ${escapeHtml(author)}<br>` : ""}
+                        ${likes === undefined ? "" : `Likes: ${escapeHtml(likes)}<br>`}
                         Status:
                         ${escapeHtml(article.status || "draft")}
 
@@ -1932,6 +1958,7 @@ async function start() {
 }
 
 
+document.getElementById("articleOrder").addEventListener("change", loadArticles);
 start();
 
 
