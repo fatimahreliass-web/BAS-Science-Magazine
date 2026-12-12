@@ -1627,3 +1627,59 @@ a:is(.bas-story-card, .bas-portrait-card):is(:hover, :focus-visible) h3 {
 }
 .bas-editorial .bas-hero h1:lang(ar) { max-width: none; }
 .bas-lab-article-title { font-weight: 700; }
+
+/* Article reactions */
+.bas-article-likes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    margin-block-start: 2rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid #dfdfce;
+}
+
+.bas-article-like-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    min-height: 44px;
+    padding: 0.45em 1em;
+    border: 1px solid #2d5c4c;
+    border-radius: 999px;
+    background: #fffdf5;
+    color: #184637;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.bas-article-like-button[aria-pressed="true"] {
+    background: #184637;
+    color: #fffdf5;
+}
+
+.bas-article-like-button:focus-visible {
+    outline: 2px solid #184637;
+    outline-offset: 3px;
+}
+
+.bas-article-like-button:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+.bas-article-like-icon {
+    font-size: 1.35em;
+    line-height: 1;
+}
+
+.bas-article-like-count,
+.bas-article-like-message {
+    font-size: 0.9rem;
+}
+
+.bas-article-like-count:empty,
+.bas-article-like-message:empty {
+    display: none;
+}

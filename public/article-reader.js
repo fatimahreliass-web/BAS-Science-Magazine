@@ -112,6 +112,62 @@ function showRelatedArticles(article, articles) {
     section.hidden = false;
 }
 
+function createArticleLikes(articleId) {
+    const { element, localized } = basEditorial;
+    const panel = element("div", "bas-article-likes");
+    const button = element("button", "bas-article-like-button");
+    button.type = "button";
+    button.disabled = true;
+    button.setAttribute("aria-pressed", "false");
+
+    const heart = element("span", "bas-article-like-icon", "♡");
+    heart.setAttribute("aria-hidden", "true");
+    const label = localized(element("span"), "Like this article", "أعجبني هذا المقال");
+    button.append(heart, label);
+    const count = element("span", "bas-article-like-count");
+    count.setAttribute("aria-live", "polite");
+    const message = element("span", "bas-article-like-message");
+    message.setAttribute("role", "status");
+    panel.append(button, count, message);
+
+    const url = "/api/articles/" + encodeURIComponent(articleId) + "/likes";
+    let liked = false;
+
+    async function update(next) {
+        button.disabled = true;
+        localized(message, "", "");
+        try {
+            const options = next === undefined ? undefined : {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ liked: next }),
+            };
+            const response = await fetch(url, options);
+            if (!response.ok) throw new Error("HTTP " + response.status);
+
+            const state = await response.json();
+            liked = state.liked;
+            button.setAttribute("aria-pressed", String(liked));
+            heart.textContent = liked ? "♥" : "♡";
+            const english = new Intl.NumberFormat("en").format(state.likes);
+            const arabic = new Intl.NumberFormat("ar-LB-u-nu-arab").format(state.likes);
+            localized(count, english + (state.likes === 1 ? " like" : " likes"), "الإعجابات: " + arabic);
+            button.disabled = false;
+        } catch {
+            if (next === undefined) {
+                localized(message, "Likes are temporarily unavailable.", "الإعجابات غير متاحة مؤقتًا.");
+            } else {
+                localized(message, "Could not update your like. Try again.", "تعذّر تحديث الإعجاب. حاول مجدّدًا.");
+                button.disabled = false;
+            }
+        }
+    }
+
+    button.addEventListener("click", () => update(!liked));
+    update();
+    return panel;
+}
+
 async function loadArticle() {
     basEditorial.initializeLanguage();
     const { element, localized, cleanArabic, status, articleTitle, gradeInArabic } = basEditorial;
@@ -198,6 +254,7 @@ async function loadArticle() {
             media.append(link);
         }
         if (media.childElementCount) fragments.push(media);
+        if (article.status === "published") fragments.push(createArticleLikes(article.id));
         container.replaceChildren(...fragments);
         showReadingProgress(container);
         showRelatedArticles(article, articles);
