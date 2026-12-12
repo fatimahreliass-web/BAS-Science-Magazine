@@ -50,7 +50,7 @@ function studentIntroduction(article, notes) {
 
 async function loadStudent() {
     basEditorial.initializeLanguage();
-    const { element, localized, status, studentCard, articleCard, fetchList } = basEditorial;
+    const { element, localized, status, studentName, studentCard, articleCard, fetchList } = basEditorial;
     const container = document.getElementById("student");
     const list = document.getElementById("articles");
     try {
@@ -71,8 +71,7 @@ async function loadStudent() {
         const portraitFrame = portrait.querySelector(".bas-portrait-frame");
         portraitFrame.querySelector("img")?.setAttribute("loading", "eager");
         const copy = portrait.querySelector(".bas-portrait-copy");
-        const name = element("h1", "", student.name);
-        name.dir = "auto";
+        const name = studentName(element("h1"), student);
         name.dataset.pageTitle = "";
         copy.querySelector("h3").replaceWith(name);
         document.title = name.textContent + " — BAS";

@@ -130,6 +130,52 @@ const basEditorial = (() => {
         return card;
     }
 
+    const arabicStudentNames = new Map(Object.entries({
+        "Alma Habib": "ألما حبيب",
+        "Ali Karsifi": "علي كرسيفي",
+        "Ali Saeed": "علي سعيد",
+        "Aya Raad": "آية رعد",
+        "Aya Saalouk": "آية صعلوك",
+        "Aya Saker": "آية صقر",
+        "Batoul Al Ahmad": "بتول الأحمد",
+        "Batoul Tahan": "بتول الطحان",
+        "Christine Othman": "كرستين عثمان",
+        "Fatima Mcheik": "فاطمة مشيك",
+        "Fatima Mourad": "فاطمة مراد",
+        "Fatima Raad": "فاطمة هلال رعد",
+        "Ghazal Chreif": "غزل شريف",
+        "Haidar Yaghi": "حيدر ياغي",
+        "Jana Makhour": "جنى مخّور",
+        "Jihad Jaafar": "جهاد جعفر",
+        "Khawla Yazbeck": "خولة يزبك",
+        "Lamar El Zein": "لامار الزين",
+        "Laura Mazloum": "لورا مظلوم",
+        "Leah Jammal": "ليا الجمال",
+        "Leah Zaiter": "ليا زعيتر",
+        "Malak Al Ahmar": "ملاك الأحمر",
+        "Malak Zogheib": "ملك زغيب",
+        "Manal Zaiter": "منال زعيتر",
+        "Mira El Zein": "ميرا الزين",
+        "Nour Al Bazzal": "نور البزال",
+        "Nour Jammal": "نور الجمال",
+        "Nouraya Obeid": "نوراية عبيد",
+        "Rina Saleh": "رينا صالح",
+        "Shahed Rifai": "شهد الرفاعي",
+        "Yara Mortada": "يارا مرتضى",
+        "Youzarsif Tlais": "يوزارسيف طليس",
+        "Zahraa Jammal": "زهراء الجمال",
+        "Zahraa Tabikh": "زهراء طبيخ",
+    }));
+
+    function studentName(node, student, creditedName) {
+        const name = student?.name?.trim();
+        const english = creditedName || name;
+        const arabic = cleanArabic(student?.name_ar) ||
+            arabicStudentNames.get(english) || arabicStudentNames.get(name);
+        node.dir = "auto";
+        return localized(node, english || "Student", arabic || english || "تلميذ");
+    }
+
     function gradeInArabic(gradeName) {
         const grade = /^Grade\s+(\d+)(.*)$/i.exec(gradeName);
         const gradeArabic = {7: "السابع", 8: "الثامن", 9: "التاسع"};
@@ -142,7 +188,6 @@ const basEditorial = (() => {
 
     function studentCard(student) {
         const name = student.name || "";
-        const nameFallback = name || "Student";
         const card = element("a", "bas-portrait-card");
         card.href = "student.html?id=" + encodeURIComponent(student.id);
         const frame = element("div", "bas-portrait-frame");
@@ -162,8 +207,7 @@ const basEditorial = (() => {
         }
 
         const details = element("div", "bas-portrait-copy");
-        const title = element("h3", "", nameFallback);
-        title.dir = "auto";
+        const title = studentName(element("h3"), student);
         details.append(title);
         if (student.class_name) details.append(localized(element("p"), student.class_name, gradeInArabic(student.class_name), gradeInFrench(student.class_name)));
         const quoteEn = student.quote_en?.trim();
@@ -242,7 +286,6 @@ const basEditorial = (() => {
             const button = element("button", "bas-lens-figure");
             button.type = "button";
             button.setAttribute("aria-haspopup", "dialog");
-            button.title = student.name || "Student";
             const person = element("img", "bas-lens-person");
             const poloUniform = bluePoloUniformIds.has(String(student.id));
             const variant = (poloUniform ? 1 : 2) + (index % 2) * 2;
@@ -251,8 +294,7 @@ const basEditorial = (() => {
             person.width = 96;
             person.height = 128;
             person.decoding = "async";
-            const name = element("span", "bas-lens-label", student.name || "Student");
-            name.dir = "auto";
+            const name = studentName(element("span", "bas-lens-label"), student);
             button.append(person, name);
             button.addEventListener("click", () => openStudent(student));
             return button;
@@ -348,5 +390,5 @@ const basEditorial = (() => {
         }
     }
 
-    return { element, localized, language, initializeLanguage, fetchList, status, cleanArabic, articleTitle, articleCard, gradeInArabic, gradeInFrench, studentCard, loadStudents };
+    return { element, localized, language, initializeLanguage, fetchList, status, cleanArabic, articleTitle, articleCard, gradeInArabic, gradeInFrench, studentName, studentCard, loadStudents };
 })();

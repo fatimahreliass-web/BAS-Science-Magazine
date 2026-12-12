@@ -214,7 +214,7 @@ async function loadArticle() {
             .find(value => typeof value === "string" && value.trim())?.trim();
         const credit = element("p", "bas-article-author");
         const creditLabel = localized(element("span"), "Written by", "بقلم", "Par");
-        const authorName = element("bdi", "", recordedName);
+        const authorName = basEditorial.studentName(element("bdi"), null, recordedName);
         credit.append(creditLabel, " ", authorName);
         credit.hidden = !recordedName;
         fragments.push(credit);
@@ -282,7 +282,7 @@ async function loadArticle() {
         if (student && name) {
             const profile = element("a", "bas-article-author-link");
             profile.href = "student.html?id=" + encodeURIComponent(student.id);
-            authorName.textContent = name;
+            basEditorial.studentName(authorName, student, recordedName);
             authorName.replaceWith(profile);
             profile.append(authorName);
             credit.hidden = false;
