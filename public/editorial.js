@@ -132,7 +132,7 @@ const basEditorial = (() => {
 
     const arabicStudentNames = new Map(Object.entries({
         "Alma Habib": "ألما حبيب",
-        "Ali Karsifi": "علي كرسيفي",
+        "Ali Karsifi": "علي القرصيفي",
         "Ali Saeed": "علي سعيد",
         "Aya Raad": "آية رعد",
         "Aya Saalouk": "آية صعلوك",
@@ -145,7 +145,7 @@ const basEditorial = (() => {
         "Fatima Raad": "فاطمة هلال رعد",
         "Ghazal Chreif": "غزل شريف",
         "Haidar Yaghi": "حيدر ياغي",
-        "Jana Makhour": "جنى مخّور",
+        "Jana Makhour": "جنى المقهور",
         "Jihad Jaafar": "جهاد جعفر",
         "Khawla Yazbeck": "خولة يزبك",
         "Lamar El Zein": "لامار الزين",
