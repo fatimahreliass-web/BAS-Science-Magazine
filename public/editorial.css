@@ -1683,3 +1683,9 @@ a:is(.bas-story-card, .bas-portrait-card):is(:hover, :focus-visible) h3 {
 .bas-article-like-message:empty {
     display: none;
 }
+
+.bas-translation-notice:empty { display: none; }
+
+@media (max-width: 395px) {
+    .bas-languages button { padding-inline: 6px; font-size: .79rem; }
+}

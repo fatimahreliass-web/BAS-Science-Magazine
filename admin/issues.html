@@ -260,6 +260,11 @@
 
         <br><br>
 
+        <label for="title_fr">French Title</label>
+        <br>
+        <input type="text" id="title_fr" lang="fr">
+        <br><br>
+
 
         <label>
             English Description
@@ -289,6 +294,11 @@
         </textarea>
 
 
+        <br><br>
+
+        <label for="description_fr">French Description</label>
+        <br>
+        <textarea id="description_fr" lang="fr"></textarea>
         <br><br>
 
 
@@ -691,6 +701,8 @@ form.addEventListener(
                         "title_ar"
                     ).value.trim(),
 
+                title_fr: document.getElementById("title_fr").value.trim() || null,
+
                 description_en:
                     document.getElementById(
                         "description_en"
@@ -700,6 +712,8 @@ form.addEventListener(
                     document.getElementById(
                         "description_ar"
                     ).value.trim(),
+
+                description_fr: document.getElementById("description_fr").value.trim() || null,
 
                 publication_date:
                     document.getElementById(
@@ -1115,6 +1129,8 @@ async function editIssue(id) {
         ).value =
             issue.title_ar || "";
 
+        document.getElementById("title_fr").value = issue.title_fr || "";
+
 
         document.getElementById(
             "description_en"
@@ -1126,6 +1142,8 @@ async function editIssue(id) {
             "description_ar"
         ).value =
             issue.description_ar || "";
+
+        document.getElementById("description_fr").value = issue.description_fr || "";
 
 
         document.getElementById(

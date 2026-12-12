@@ -705,6 +705,11 @@
 
                 </div>
 
+                <div>
+                    <label for="biography_fr">French Biography</label>
+                    <textarea id="biography_fr" lang="fr"></textarea>
+                </div>
+
 
                 <div>
 
@@ -732,6 +737,11 @@
                         style="min-height:100px"
                     ></textarea>
 
+                </div>
+
+                <div>
+                    <label for="quote_fr">French Quote</label>
+                    <textarea id="quote_fr" lang="fr"></textarea>
                 </div>
 
 
@@ -986,6 +996,8 @@ document
                             "biography_ar"
                         ).value,
 
+                    biography_fr: document.getElementById("biography_fr").value.trim() || null,
+
                     quote_en:
                         document.getElementById(
                             "quote_en"
@@ -994,7 +1006,9 @@ document
                     quote_ar:
                         document.getElementById(
                             "quote_ar"
-                        ).value
+                        ).value,
+
+                    quote_fr: document.getElementById("quote_fr").value.trim() || null,
 
                 };
 
@@ -1307,6 +1321,8 @@ async function editStudent(id) {
     ).value =
         student.biography_ar || "";
 
+    document.getElementById("biography_fr").value = student.biography_fr || "";
+
 
     document.getElementById(
         "quote_en"
@@ -1318,6 +1334,8 @@ async function editStudent(id) {
         "quote_ar"
     ).value =
         student.quote_ar || "";
+
+    document.getElementById("quote_fr").value = student.quote_fr || "";
 
 
     document.getElementById(

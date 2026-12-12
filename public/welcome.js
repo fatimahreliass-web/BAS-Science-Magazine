@@ -1,24 +1,16 @@
 basEditorial.initializeLanguage();
 
-const languageGroup = document.querySelector("[data-language-group]");
-const language = document.documentElement;
 const animation = document.getElementById("welcome-animation");
 const motionButton = document.querySelector(".welcome-motion");
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 const conferenceNotice = document.getElementById("welcome-conference");
 const characterCue = { start: 10.5, end: 16.5 };
 
-const syncLanguageLabel = () => {
-    languageGroup.setAttribute("aria-label", language.lang === "ar" ? "اللغة" : "Language");
-};
-syncLanguageLabel();
-new MutationObserver(syncLanguageLabel).observe(language, { attributeFilter: ["lang"] });
-
 function syncMotionLabel() {
     if (animation.paused) {
-        basEditorial.localized(motionButton, "Play animation", "شغّلوا الحركة");
+        basEditorial.localized(motionButton, "Play animation", "شغّلوا الحركة", "Lancer l’animation");
     } else {
-        basEditorial.localized(motionButton, "Pause animation", "أوقفوا الحركة");
+        basEditorial.localized(motionButton, "Pause animation", "أوقفوا الحركة", "Mettre l’animation en pause");
     }
 }
 
