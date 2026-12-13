@@ -59,7 +59,7 @@ async function loadIssuePages() {
         }
         single.replaceChildren(issueCard(issue, true));
         try {
-            const articlesRequest = fetchList("/api/articles");
+            const articlesRequest = fetchList("/api/articles?order=likes");
             const browser = document.getElementById("issue-article-browser");
             if (browser && Number(issue.issue_number) === 2) {
                 browser.querySelector(".bas-lab-rack").dataset.issueId = issue.id;

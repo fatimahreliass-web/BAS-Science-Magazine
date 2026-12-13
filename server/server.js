@@ -4,6 +4,7 @@ const multer = require("multer");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const supabaseDb = require("./supabase-db");
+const supabase = require("./supabase");
 const registerArticleLikes = require("./article-likes");
 
 const app = express();
@@ -980,6 +981,18 @@ app.get(
                     "articles"
                 );
 
+
+            if (req.query.order === "likes") {
+                res.set("Cache-Control", "no-store");
+                const { data, error } = await supabase.rpc("article_like_totals");
+                if (error) {
+                    console.error("ARTICLE RANKING ERROR:", error.code);
+                } else {
+                    const counts = new Map(data.map(row => [String(row.article_id), Number(row.likes)]));
+                    const likes = article => counts.get(String(article.id)) ?? 0;
+                    articles.sort((a, b) => likes(b) - likes(a));
+                }
+            }
 
             return res.json(articles);
 

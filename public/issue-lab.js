@@ -94,7 +94,7 @@ const basIssueLab = (() => {
         }
     }
 
-    function mount(articlesRequest = basEditorial.fetchList("/api/articles")) {
+    function mount(articlesRequest = basEditorial.fetchList("/api/articles?order=likes")) {
         return Promise.all(Array.from(document.querySelectorAll(".bas-lab-rack[data-issue-id]"),
             rack => mountRack(rack, articlesRequest)));
     }
