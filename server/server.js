@@ -21,6 +21,17 @@ const magazineSections = [
     {"id":9,"slug":"science-playground","name_en":"Science Playground","name_ar":"ملعب العلوم","name_fr":"La science en jeu"},
 ];
 
+async function sortByLikes(req, articles) {
+    try {
+        const totals = await registerArticleLikes.likeTotals(req);
+        const counts = new Map(totals.map(row => [String(row.article_id), Number(row.likes)]));
+        const likes = article => counts.get(String(article.id)) ?? 0;
+        articles.sort((a, b) => likes(b) - likes(a));
+    } catch (error) {
+        console.error("ARTICLE RANKING ERROR:", error.code || error.message);
+    }
+}
+
 async function servePublishedCopy(req, res, collection) {
     // Keep the existing public links readable when Supabase is unavailable.
     // Admin writes and likes continue to use Supabase.
@@ -35,6 +46,7 @@ async function servePublishedCopy(req, res, collection) {
             });
             if (!response.ok) return false;
             rows = await response.json();
+            if (file === "articles-ranked" && Array.isArray(rows)) await sortByLikes(req, rows);
         }
         if (!Array.isArray(rows) || rows.length === 0) return false;
 
@@ -1050,14 +1062,7 @@ app.get(
 
             if (req.query.order === "likes") {
                 res.set("Cache-Control", "no-store");
-                const { data, error } = await supabase.rpc("article_like_totals");
-                if (error) {
-                    console.error("ARTICLE RANKING ERROR:", error.code);
-                } else {
-                    const counts = new Map(data.map(row => [String(row.article_id), Number(row.likes)]));
-                    const likes = article => counts.get(String(article.id)) ?? 0;
-                    articles.sort((a, b) => likes(b) - likes(a));
-                }
+                await sortByLikes(req, articles);
             }
 
             return res.json(articles);
