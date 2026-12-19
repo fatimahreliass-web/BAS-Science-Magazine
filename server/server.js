@@ -7,6 +7,68 @@ const supabaseDb = require("./supabase-db");
 const supabase = require("./supabase");
 const registerArticleLikes = require("./article-likes");
 
+const publicationCopy = "https://bas-science-publication.fatima-elias-bashaer.chatgpt.site";
+
+const magazineSections = [
+    {"id":1,"slug":"science-unlocked","name_en":"Science Unlocked","name_ar":"العلوم بين أيدينا","name_fr":"La science décryptée"},
+    {"id":2,"slug":"science-on-a-plate","name_en":"Science on a Plate","name_ar":"العلم على مائدتنا","name_fr":"La science dans l’assiette"},
+    {"id":3,"slug":"future-lab","name_en":"Future Lab","name_ar":"مختبر المستقبل","name_fr":"Le labo du futur"},
+    {"id":4,"slug":"planet-earth","name_en":"Planet Earth","name_ar":"كوكب الأرض","name_fr":"Planète Terre"},
+    {"id":5,"slug":"mind-lab","name_en":"Mind Lab","name_ar":"مختبر العقل","name_fr":"Le labo du cerveau"},
+    {"id":6,"slug":"inside-life","name_en":"Inside Life","name_ar":"داخل عالم الحياة","name_fr":"Au cœur du vivant"},
+    {"id":7,"slug":"science-voices","name_en":"Science Voices","name_ar":"أصوات علمية","name_fr":"Voix de la science"},
+    {"id":8,"slug":"science-in-action","name_en":"Science in Action","name_ar":"العلم في العمل","name_fr":"La science en action"},
+    {"id":9,"slug":"science-playground","name_en":"Science Playground","name_ar":"ملعب العلوم","name_fr":"La science en jeu"},
+];
+
+async function servePublishedCopy(req, res, collection) {
+    // Keep the existing public links readable when Supabase is unavailable.
+    // Admin writes and likes continue to use Supabase.
+    try {
+        const file = collection === "articles" && req.query.order === "likes"
+            ? "articles-ranked"
+            : collection;
+        let rows = magazineSections;
+        if (collection !== "categories") {
+            const response = await fetch(publicationCopy + "/data/" + file + ".json", {
+                signal: AbortSignal.timeout(5000)
+            });
+            if (!response.ok) return false;
+            rows = await response.json();
+        }
+        if (!Array.isArray(rows) || rows.length === 0) return false;
+
+        const mediaFields = {
+            students: ["photo"],
+            articles: ["main_image"],
+            issues: ["cover_image", "pdf_file"]
+        };
+        function withMedia(row) {
+            const result = { ...row };
+            for (const field of mediaFields[collection] ?? []) {
+                if (result[field]?.startsWith("/images/")) {
+                    result[field] = publicationCopy + result[field];
+                }
+            }
+            return result;
+        }
+
+        res.set("Cache-Control", "no-store");
+        res.set("X-BAS-Data-Source", "published-copy");
+        if (req.params.id != null) {
+            const row = rows.find(item => String(item.id) === req.params.id);
+            if (row) res.json(withMedia(row));
+            else res.status(404).json({ success: false, message: "Not found." });
+        } else {
+            res.json(rows.map(withMedia));
+        }
+        return true;
+    } catch (error) {
+        console.error("Published magazine copy could not be loaded:", error.message);
+        return false;
+    }
+}
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -477,6 +539,7 @@ app.get("/api/issues", async (req, res) => {
             "GET ISSUES ERROR:",
             error
         );
+        if (await servePublishedCopy(req, res, "issues")) return;
 
         return res.status(500).json({
             success: false,
@@ -517,6 +580,7 @@ app.get("/api/issues/:id", async (req, res) => {
             "GET ISSUE ERROR:",
             error
         );
+        if (await servePublishedCopy(req, res, "issues")) return;
 
         return res.status(500).json({
             success: false,
@@ -672,6 +736,7 @@ app.get(
                 "GET CATEGORIES ERROR:",
                 error
             );
+            if (await servePublishedCopy(req, res, "categories")) return;
 
             return res.status(500).json({
                 success: false,
@@ -838,6 +903,7 @@ app.get(
                 "GET STUDENTS ERROR:",
                 error
             );
+            if (await servePublishedCopy(req, res, "students")) return;
 
             return res.status(500).json({
                 success: false,
@@ -1002,6 +1068,7 @@ app.get(
                 "GET ARTICLES ERROR:",
                 error
             );
+            if (await servePublishedCopy(req, res, "articles")) return;
 
             return res.status(500).json({
                 success: false,
@@ -1045,6 +1112,7 @@ app.get(
                 "GET ARTICLE ERROR:",
                 error
             );
+            if (await servePublishedCopy(req, res, "articles")) return;
 
             return res.status(500).json({
                 success: false,
