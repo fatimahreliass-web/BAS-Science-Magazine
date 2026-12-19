@@ -20,6 +20,17 @@ const magazineSections = [
     {"id":9,"slug":"science-playground","name_en":"Science Playground","name_ar":"ملعب العلوم","name_fr":"La science en jeu"},
 ];
 
+// Only use this for representations that never depend on the visitor's session.
+function cachePublicResponse(res, seconds = 60) {
+    res.set("Cache-Control", "public, max-age=0, must-revalidate");
+    res.set("Vercel-CDN-Cache-Control", "public, s-maxage=" + seconds);
+}
+
+function articleSummary(article) {
+    const { content_en, content_ar, content_fr, ...summary } = article;
+    return summary;
+}
+
 async function sortByLikes(req, articles) {
     try {
         const totals = await registerArticleLikes.likeTotals(req);
@@ -61,7 +72,7 @@ async function servePublishedCopy(req, res, collection) {
                     result[field] = publicationCopy + result[field];
                 }
             }
-            return result;
+            return file.startsWith("articles") && req.query.view === "summary" ? articleSummary(result) : result;
         }
 
         res.set("Cache-Control", "no-store");
@@ -552,6 +563,7 @@ app.get("/api/issues", async (req, res) => {
             );
 
 
+        if (req.query.view === "public") cachePublicResponse(res);
         return res.json(issues);
 
     } catch (error) {
@@ -749,6 +761,7 @@ app.get(
                 );
 
 
+            if (req.query.view === "public") cachePublicResponse(res);
             return res.json(categories);
 
         } catch (error) {
@@ -899,6 +912,8 @@ app.get(
                     "students"
                 );
 
+
+            if (req.query.view === "public") cachePublicResponse(res);
 
             // Replace Aya's previous portrait while preserving future admin uploads.
             const previousAyaPhoto = "https://bxrzebqvfekqncrjdmyf.supabase.co/storage/v1/object/public/bas-media/1793899754434-Smiling-Student-in-School-Uniform.png";
@@ -1063,10 +1078,12 @@ app.get(
 
         try {
 
-            const articles =
-                await req.contentDb.getAll(
-                    "articles"
-                );
+            const summary = req.query.view === "summary";
+            const database = summary ? contentDatabase(req, false) : req.contentDb;
+            const rows = await database.getAll("articles", { summary });
+            const articles = summary
+                ? rows.filter(article => article.status === "published").map(articleSummary)
+                : rows;
 
 
             if (req.query.order === "likes") {
@@ -1074,6 +1091,7 @@ app.get(
                 await sortByLikes(req, articles);
             }
 
+            if (summary) cachePublicResponse(res, req.query.order === "likes" ? 30 : 60);
             return res.json(articles);
 
         } catch (error) {
@@ -1101,15 +1119,17 @@ app.get(
 
         try {
 
+            const publicView = req.query.view === "public";
+            const database = publicView ? contentDatabase(req, false) : req.contentDb;
             const article =
-                await req.contentDb.getOne(
+                await database.getOne(
                     "articles",
                     "id",
                     req.params.id
                 );
 
 
-            if (!article) {
+            if (!article || (publicView && article.status !== "published")) {
 
                 return res.status(404).json({
                     success: false,
@@ -1118,6 +1138,7 @@ app.get(
             }
 
 
+            if (publicView) cachePublicResponse(res);
             return res.json(article);
 
         } catch (error) {
@@ -1311,7 +1332,13 @@ app.use(
         path.resolve(
             __dirname,
             "../public"
-        )
+        ), {
+            setHeaders(res, file) {
+                if (/\.(?:webp|avif|png|jpe?g|svg|gif|mp4|mp3)$/i.test(file)) {
+                    res.set("Cache-Control", "public, max-age=86400");
+                }
+            }
+        }
     )
 );
 

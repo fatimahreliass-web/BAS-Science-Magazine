@@ -177,12 +177,24 @@ async function loadArticle() {
     const id = params.get("id");
     const slug = params.get("slug")?.trim();
     try {
-        const articlesRequest = id || slug ? basEditorial.fetchList("/api/articles") : Promise.resolve([]);
-        const categoriesRequest = id || slug ? basEditorial.fetchList("/api/categories").catch(() => []) : Promise.resolve([]);
-        const studentsRequest = id || slug ? basEditorial.fetchList("/api/students").catch(() => []) : Promise.resolve([]);
-        const articles = await articlesRequest;
-        const article = articles.find(item => id && String(item.id) === id) ||
-            articles.find(item => slug && String(item.slug || "").trim() === slug);
+        const summaries = id || slug
+            ? basEditorial.fetchList("/api/articles?view=summary").catch(() => [])
+            : Promise.resolve([]);
+        const categoriesRequest = id || slug ? basEditorial.fetchList("/api/categories?view=public").catch(() => []) : Promise.resolve([]);
+        const studentsRequest = id || slug ? basEditorial.fetchList("/api/students?view=public").catch(() => []) : Promise.resolve([]);
+        async function getArticle(articleId) {
+            if (!articleId) return null;
+            const response = await fetch("/api/articles/" + encodeURIComponent(articleId) + "?view=public");
+            if (response.status === 404) return null;
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.json();
+        }
+
+        let article = await getArticle(id);
+        if (!article && slug) {
+            const match = (await summaries).find(item => String(item.slug || "").trim() === slug);
+            article = await getArticle(match?.id);
+        }
         if (!article) {
             status(container, "Article not found.", "المقال غير موجود.", "Article introuvable.");
             return;
@@ -266,7 +278,7 @@ async function loadArticle() {
         if (article.status === "published") fragments.push(createArticleLikes(article.id));
         container.replaceChildren(...fragments);
         showReadingProgress(container);
-        showRelatedArticles(article, articles);
+        showRelatedArticles(article, await summaries);
 
         const linkedId = article.student_id ?? article.author_id;
         const [categories, students] = await Promise.all([categoriesRequest, studentsRequest]);

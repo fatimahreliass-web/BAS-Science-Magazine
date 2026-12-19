@@ -43,7 +43,7 @@ async function loadIssuePages() {
     const single = document.getElementById("issue");
     const list = document.getElementById("articles");
     try {
-        const issues = await fetchList("/api/issues");
+        const issues = await fetchList("/api/issues?view=public");
         if (archive) {
             if (issues.length) archive.replaceChildren(...issues.map(issue => issueCard(issue)));
             else status(archive, "No issues available yet.", "ما من أعداد منشورة بعد.", "Aucun numéro pour le moment.");
@@ -59,7 +59,7 @@ async function loadIssuePages() {
         }
         single.replaceChildren(issueCard(issue, true));
         try {
-            const articlesRequest = fetchList("/api/articles?order=likes");
+            const articlesRequest = fetchList("/api/articles?view=summary&order=likes");
             const browser = document.getElementById("issue-article-browser");
             if (browser && Number(issue.issue_number) === 2) {
                 browser.querySelector(".bas-lab-rack").dataset.issueId = issue.id;

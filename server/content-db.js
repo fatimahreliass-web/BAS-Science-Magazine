@@ -22,7 +22,7 @@ function connect(req, isAdmin) {
     });
     return {
         async getAll(collection, options = {}) {
-            const rows = await record(collection, "list");
+            const rows = await record(collection, "list", { summary: options.summary === true });
             if (options.order) {
                 const { column, ascending = true } = options.order;
                 rows.sort((left, right) => (Number(left[column]) - Number(right[column])) * (ascending ? 1 : -1));
