@@ -3,8 +3,7 @@ const path = require("path");
 const multer = require("multer");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
-const supabaseDb = require("./supabase-db");
-const supabase = require("./supabase");
+const contentDatabase = require("./content-db");
 const registerArticleLikes = require("./article-likes");
 
 const publicationCopy = "https://bas-science-publication.fatima-elias-bashaer.chatgpt.site";
@@ -97,9 +96,9 @@ app.use(express.urlencoded({ extended: true }));
 
 const AUTH_COOKIE = "bas_admin_token";
 
-const AUTH_SECRET =
-    process.env.SESSION_SECRET ||
-    "BAS-SCIENCE-MAGAZINE-2026-SECRET";
+const AUTH_SECRET = process.env.SESSION_SECRET || (process.env.SUPABASE_SECRET_KEY
+    ? crypto.createHmac("sha256", process.env.SUPABASE_SECRET_KEY).update("BAS admin sessions").digest("hex")
+    : crypto.randomBytes(32).toString("hex"));
 
 const AUTH_MAX_AGE = 1000 * 60 * 60 * 8; // 8 hours
 
@@ -225,6 +224,11 @@ function requireLogin(req, res, next) {
 }
 
 
+app.use("/api", (req, res, next) => {
+    req.contentDb = contentDatabase(req, Boolean(getLoggedInUser(req)));
+    next();
+});
+
 /* =========================================================
    LOGIN
 ========================================================= */
@@ -244,7 +248,7 @@ app.post("/api/login", async (req, res) => {
         }
 
 
-        const user = await supabaseDb.getOne(
+        const user = await req.contentDb.getOne(
             "users",
             "username",
             username
@@ -255,7 +259,7 @@ app.post("/api/login", async (req, res) => {
 
             return res.status(401).json({
                 success: false,
-                message: "Invalid username or password."
+                message: "Invalid username or password. To activate the magazine admin account, use the owner setup link."
             });
         }
 
@@ -271,7 +275,7 @@ app.post("/api/login", async (req, res) => {
 
             return res.status(401).json({
                 success: false,
-                message: "Invalid username or password."
+                message: "Invalid username or password. To activate the magazine admin account, use the owner setup link."
             });
         }
 
@@ -370,22 +374,22 @@ app.get("/api/status", async (req, res) => {
     try {
 
         const categories =
-            await supabaseDb.getAll("categories");
+            await req.contentDb.getAll("categories");
 
         const issues =
-            await supabaseDb.getAll("issues");
+            await req.contentDb.getAll("issues");
 
         const students =
-            await supabaseDb.getAll("students");
+            await req.contentDb.getAll("students");
 
         const articles =
-            await supabaseDb.getAll("articles");
+            await req.contentDb.getAll("articles");
 
 
         return res.json({
             success: true,
 
-            database: "supabase",
+            database: process.env.VERCEL === "1" ? "magazine" : "supabase",
 
             counts: {
                 categories: categories.length,
@@ -415,7 +419,8 @@ app.get("/api/status", async (req, res) => {
 const storage = multer.memoryStorage();
 
 const upload = multer({
-    storage
+    storage,
+    limits: { fileSize: 4 * 1024 * 1024 },
 });
 
 
@@ -435,6 +440,10 @@ app.post(
                 });
             }
 
+
+            if (process.env.VERCEL === "1") {
+                return res.json(await req.contentDb.upload(req.file));
+            }
 
             const extension =
                 path.extname(
@@ -532,7 +541,7 @@ app.get("/api/issues", async (req, res) => {
     try {
 
         const issues =
-            await supabaseDb.getAll(
+            await req.contentDb.getAll(
                 "issues",
                 {
                     order: {
@@ -568,7 +577,7 @@ app.get("/api/issues/:id", async (req, res) => {
     try {
 
         const issue =
-            await supabaseDb.getOne(
+            await req.contentDb.getOne(
                 "issues",
                 "id",
                 req.params.id
@@ -612,7 +621,7 @@ app.post(
         try {
 
             const issue =
-                await supabaseDb.insert(
+                await req.contentDb.insert(
                     "issues",
                     req.body
                 );
@@ -650,7 +659,7 @@ app.put(
         try {
 
             const issue =
-                await supabaseDb.update(
+                await req.contentDb.update(
                     "issues",
                     req.params.id,
                     req.body
@@ -688,7 +697,7 @@ app.delete(
 
         try {
 
-            await supabaseDb.remove(
+            await req.contentDb.remove(
                 "issues",
                 req.params.id
             );
@@ -729,7 +738,7 @@ app.get(
         try {
 
             const categories =
-                await supabaseDb.getAll(
+                await req.contentDb.getAll(
                     "categories",
                     {
                         order: {
@@ -769,7 +778,7 @@ app.post(
         try {
 
             const category =
-                await supabaseDb.insert(
+                await req.contentDb.insert(
                     "categories",
                     req.body
                 );
@@ -807,7 +816,7 @@ app.put(
         try {
 
             const category =
-                await supabaseDb.update(
+                await req.contentDb.update(
                     "categories",
                     req.params.id,
                     req.body
@@ -845,7 +854,7 @@ app.delete(
 
         try {
 
-            await supabaseDb.remove(
+            await req.contentDb.remove(
                 "categories",
                 req.params.id
             );
@@ -886,7 +895,7 @@ app.get(
         try {
 
             const students =
-                await supabaseDb.getAll(
+                await req.contentDb.getAll(
                     "students"
                 );
 
@@ -936,7 +945,7 @@ app.post(
         try {
 
             const student =
-                await supabaseDb.insert(
+                await req.contentDb.insert(
                     "students",
                     req.body
                 );
@@ -974,7 +983,7 @@ app.put(
         try {
 
             const student =
-                await supabaseDb.update(
+                await req.contentDb.update(
                     "students",
                     req.params.id,
                     req.body
@@ -1012,7 +1021,7 @@ app.delete(
 
         try {
 
-            await supabaseDb.remove(
+            await req.contentDb.remove(
                 "students",
                 req.params.id
             );
@@ -1055,7 +1064,7 @@ app.get(
         try {
 
             const articles =
-                await supabaseDb.getAll(
+                await req.contentDb.getAll(
                     "articles"
                 );
 
@@ -1093,7 +1102,7 @@ app.get(
         try {
 
             const article =
-                await supabaseDb.getOne(
+                await req.contentDb.getOne(
                     "articles",
                     "id",
                     req.params.id
@@ -1138,7 +1147,7 @@ app.post(
         try {
 
             const article =
-                await supabaseDb.insert(
+                await req.contentDb.insert(
                     "articles",
                     req.body
                 );
@@ -1176,7 +1185,7 @@ app.put(
         try {
 
             const article =
-                await supabaseDb.update(
+                await req.contentDb.update(
                     "articles",
                     req.params.id,
                     req.body
@@ -1214,7 +1223,7 @@ app.delete(
 
         try {
 
-            await supabaseDb.remove(
+            await req.contentDb.remove(
                 "articles",
                 req.params.id
             );
@@ -1240,6 +1249,18 @@ app.delete(
     }
 );
 
+
+app.get("/api/admin/backup", requireLogin, async (req, res) => {
+    try {
+        const backup = await req.contentDb.backup();
+        res.set("Cache-Control", "private, no-store");
+        res.attachment("BAS_Magazine_Data_" + backup.created_at.slice(0, 10) + ".json");
+        return res.json(backup);
+    } catch (error) {
+        console.error("MAGAZINE BACKUP ERROR:", error.message);
+        return res.status(503).json({ message: "Could not export magazine data." });
+    }
+});
 
 /* =========================================================
    ADMIN HOME

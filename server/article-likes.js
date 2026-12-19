@@ -63,11 +63,6 @@ module.exports = function registerArticleLikes(app, requireLogin, parseCookies) 
                     liked: desiredState,
                 };
                 state = await fetchLikes(req, "vote", vote);
-                if (state === null) {
-                    const { data, error } = await supabase
-                        .from("articles").select("id").eq("id", articleId).eq("status", "published").maybeSingle();
-                    if (!error && data) state = await fetchLikes(req, "vote", { ...vote, published: true });
-                }
             } else {
                 const { data, error } = await supabase.rpc("article_like_state", {
                     article_key: articleId,
