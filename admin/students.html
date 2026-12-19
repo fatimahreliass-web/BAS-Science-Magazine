@@ -799,6 +799,7 @@
 </main>
 
 
+<script src="/admin/prepare-image.js"></script>
 <script>
 
 
@@ -910,7 +911,7 @@ async function uploadPhoto() {
 
     formData.append(
         "file",
-        fileInput.files[0]
+        await prepareMagazineImage(fileInput.files[0])
     );
 
     const response =

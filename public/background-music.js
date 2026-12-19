@@ -24,7 +24,7 @@
         }
     }
 
-    let { enabled = true, time = 0 } = readState();
+    let { enabled = false, time = 0 } = readState();
     let waitingForGesture = true;
     let playingRequested = false;
     let restoreTime = time;
@@ -98,7 +98,7 @@
     });
     window.addEventListener("pageshow", event => {
         if (!event.persisted) return;
-        ({ enabled = true, time: restoreTime = 0 } = readState());
+        ({ enabled = false, time: restoreTime = 0 } = readState());
         audio.currentTime = restoreTime;
         updateButton();
         applyPlayback();

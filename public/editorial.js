@@ -375,7 +375,7 @@ const basEditorial = (() => {
 
     async function loadStudents(container) {
         try {
-            const students = await fetchList("/api/students");
+            const students = await fetchList("/api/students?view=public");
             students.sort((a, b) => String(a.name ?? "").localeCompare(
                 String(b.name ?? ""), "en", { sensitivity: "base", numeric: true }
             ));

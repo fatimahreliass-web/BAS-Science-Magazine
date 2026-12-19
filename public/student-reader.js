@@ -55,11 +55,11 @@ async function loadStudent() {
     const list = document.getElementById("articles");
     try {
         const id = new URLSearchParams(location.search).get("id");
-        const articlesRequest = id ? fetchList("/api/articles").catch(error => {
+        const articlesRequest = id ? fetchList("/api/articles?view=summary").catch(error => {
             console.error("Student articles could not be loaded", error);
             return null;
         }) : Promise.resolve([]);
-        const students = id ? await fetchList("/api/students") : [];
+        const students = id ? await fetchList("/api/students?view=public") : [];
         const student = students.find(item => String(item.id) === id);
         if (!student) {
             status(container, "Student not found.", "ملفّ التلميذ غير موجود.", "Profil introuvable.");

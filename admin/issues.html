@@ -433,6 +433,7 @@
     </div>
 
 
+<script src="/admin/prepare-image.js"></script>
 <script>
 
 /* =========================================================
@@ -559,7 +560,7 @@ async function uploadFile(file) {
 
     formData.append(
         "file",
-        file
+        await prepareMagazineImage(file)
     );
 
 
